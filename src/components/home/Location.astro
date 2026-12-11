@@ -3,10 +3,12 @@ import { church, isSet, kakaoMapLinks, telHref } from "../../data/church";
 import SectionHeading from "../SectionHeading.astro";
 import Icon, { type IconName } from "../Icon.astro";
 
-const { address, contact, transit, parking, kakaoMapKey } = church;
+const { address, contact, transit, parking, kakaoMapKey, kakaoRoughmap } = church;
 const tel = telHref(contact.phone);
 const map = kakaoMapLinks();
 const hasKey = isSet(kakaoMapKey);
+const hasRoughmap = !hasKey && isSet(kakaoRoughmap.timestamp) && isSet(kakaoRoughmap.key);
+const roughmapId = `daumRoughmapContainer${kakaoRoughmap.timestamp}`;
 const transitIcon: Record<string, IconName> = { subway: "subway", bus: "bus" };
 ---
 
@@ -28,6 +30,21 @@ const transitIcon: Record<string, IconName> = { subway: "subway", bus: "bus" };
             role="region"
             aria-label={`${church.fullName} 위치 지도`}
           />
+        ) : hasRoughmap ? (
+          <div class="absolute inset-0" role="region" aria-label={`${church.fullName} 위치 지도`}>
+            <div id={roughmapId} class="root_daum_roughmap root_daum_roughmap_landing" />
+            {/* 카카오 약도 로더는 document.write를 쓰므로 지연 로드하지 않고 이 자리에서 바로 불러옵니다. */}
+            <script is:inline charset="UTF-8" class="daum_roughmap_loader_script" src="https://t1.kakaocdn.net/kakaomapweb/roughmap/loader/prod/roughmapLoader.js"></script>
+            <script is:inline define:vars={{ ts: kakaoRoughmap.timestamp, key: kakaoRoughmap.key, id: roughmapId }}>
+              (function () {
+                var el = document.getElementById(id);
+                if (!el || !window.daum || !daum.roughmap || !daum.roughmap.Lander) return;
+                // 지도 아래 카카오 막대(약 32px)를 빼고 상자 높이에 맞춥니다.
+                var h = Math.max(220, Math.round(el.parentElement.getBoundingClientRect().height) - 32);
+                new daum.roughmap.Lander({ timestamp: ts, key: key, mapWidth: "100%", mapHeight: String(h) }).render();
+              })();
+            </script>
+          </div>
         ) : (
           <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-navy/60">
             <Icon name="mapPin" class="size-10 text-gold" strokeWidth={1.25} />
@@ -145,3 +162,9 @@ const transitIcon: Record<string, IconName> = { subway: "subway", bus: "bus" };
     io.observe(el);
   }
 </script>
+
+<style is:global>
+  /* 카카오 약도: 지도만 보이게 (주소·정류장 목록은 옆 안내와 겹치므로 숨김) */
+  #location .root_daum_roughmap { width: 100% !important; border: 0; }
+  #location .root_daum_roughmap .cont { display: none; }
+</style>

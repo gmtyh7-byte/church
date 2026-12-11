@@ -75,7 +75,7 @@ export const church = {
   /** 대중교통 안내 */
   transit: [
     { type: "subway", label: "지하철", text: "서해선 원종역 4번 출구에서 도보 약 1분 (약 50m)" },
-    { type: "bus", label: "버스", text: "[정류장 이름] 정류장 하차 — [버스 번호]" },
+    { type: "bus", label: "버스", text: "원종역·오정농협(원종1동행정복지센터) 정류장 하차 — 일반 3, 8, 23, 50, 59-1, 70, 70-2, 75, 95, 98 / 마을 017, 017-1 / 간선 606, 661" },
   ],
 
   /** 주차 안내 */
@@ -170,6 +170,16 @@ export const church = {
    * 플랫폼 → Web 에 사이트 주소(예: https://hwapyeong-church.vercel.app, http://localhost:4321)를 꼭 등록하세요.
    */
   kakaoMapKey: "[카카오맵 JavaScript 키]",
+
+  /**
+   * 카카오맵 "약도 만들기"로 만든 지도 (키 없이 쓸 수 있는 지도).
+   * 위 kakaoMapKey가 비어 있으면 이 약도를 보여 줍니다.
+   * 새로 만들려면: 카카오맵 장소 페이지 → 약도만들기 → 소스 생성하기 → 소스의 timestamp와 key 값을 복사.
+   */
+  kakaoRoughmap: {
+    timestamp: "1796996997593",
+    key: "6j338edsofr",
+  },
 
   /** 검색엔진 소유 확인 코드 (meta 태그의 content 값만 붙여 넣기) */
   verification: {
