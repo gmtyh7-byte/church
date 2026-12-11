@@ -1,0 +1,59 @@
+---
+/**
+ * 유튜브 플레이어 (16:9).
+ * 처음엔 썸네일만 보여 주고, 누르면 그때 youtube-nocookie 플레이어를 불러옵니다.
+ * 영상 ID가 없으면 "곧 올라옵니다" 안내를 보여 줍니다.
+ */
+import Icon from "./Icon.astro";
+
+interface Props {
+  videoId?: string;
+  title: string;
+  thumbnail?: string;
+  /** 첫 화면에 보이는 플레이어면 true (이미지 우선 로드) */
+  eager?: boolean;
+  class?: string;
+}
+const { videoId, title, thumbnail, eager = false, class: className } = Astro.props;
+const thumb = thumbnail ?? (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : undefined);
+---
+
+<div class:list={["relative aspect-video overflow-hidden rounded-2xl bg-navy shadow-lg shadow-navy/10", className]}>
+  {videoId ? (
+    <button type="button" data-yt={videoId} data-title={title} class="group absolute inset-0 size-full cursor-pointer" aria-label={`${title} 영상 재생`}>
+      <img
+        src={thumb}
+        alt=""
+        loading={eager ? "eager" : "lazy"}
+        fetchpriority={eager ? "high" : "auto"}
+        class="size-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
+      />
+      <span class="absolute inset-0 flex items-center justify-center">
+        <span class="flex size-16 items-center justify-center rounded-full bg-white/95 text-navy shadow-xl transition-transform group-hover:scale-105 sm:size-20">
+          <svg viewBox="0 0 24 24" class="ml-1 size-7 sm:size-8" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" /></svg>
+        </span>
+      </span>
+    </button>
+  ) : (
+    <div class="flex size-full flex-col items-center justify-center gap-3 text-white/60">
+      <Icon name="youtube" class="size-12" strokeWidth={1.25} />
+      <p class="text-sm">설교 영상이 곧 올라옵니다</p>
+    </div>
+  )}
+</div>
+
+<script>
+  // 썸네일을 누르면 그때 유튜브 플레이어를 불러옵니다 (첫 화면 로딩을 가볍게).
+  document.querySelectorAll<HTMLButtonElement>("button[data-yt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.yt}?autoplay=1&rel=0`;
+      iframe.title = btn.dataset.title ?? "설교 영상";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.className = "absolute inset-0 size-full";
+      btn.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+</script>

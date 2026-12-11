@@ -1,0 +1,23 @@
+---
+interface Props {
+  series?: string;
+  tone?: "dark" | "light";
+  /** 링크로 쓸 때 (같은 시리즈 검색) */
+  href?: string;
+}
+const { series, tone = "dark", href } = Astro.props;
+const Tag = href ? "a" : "span";
+---
+
+{series && (
+  <Tag
+    href={href}
+    class:list={[
+      "inline-block shrink-0 rounded-full px-2 py-0.5 align-[0.15em] text-[11px] leading-4 font-medium whitespace-nowrap",
+      tone === "dark" ? "bg-cream text-gold ring-1 ring-gold/25" : "bg-white/10 text-gold-light",
+      href && (tone === "dark" ? "hover:bg-gold hover:text-white" : "hover:bg-white/15"),
+    ]}
+  >
+    {series}
+  </Tag>
+)}

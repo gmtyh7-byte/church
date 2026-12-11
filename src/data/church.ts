@@ -130,12 +130,31 @@ export const church = {
 
   /** 외부 링크 */
   links: {
-    /** 유튜브 채널 주소 (예: https://www.youtube.com/@채널이름) */
-    youtube: "[유튜브 채널 주소]",
+    /** 유튜브 채널 주소 ("유튜브 채널에서 더 보기" 버튼에 쓰입니다) */
+    youtube: "https://www.youtube.com/@부천화평교회",
     /** 새가족 등록 신청서 (구글 폼 등). 비워 두면 전화 안내만 표시됩니다. */
     newcomerForm: "[새가족 등록 신청서 주소]",
     /** 이번 주 주보 (PDF 주소 등). 비워 두면 교회 소식으로 이동합니다. */
     bulletin: "[이번 주 주보 주소]",
+  },
+
+  /**
+   * 유튜브 설교 영상.
+   * 사이트를 빌드할 때마다 채널 RSS에서 최근 영상 15개를 가져와 설교 목록에 넣습니다.
+   */
+  youtube: {
+    /** 채널 ID (UC로 시작). 비우면 RSS를 가져오지 않고 md 설교만 보여 줍니다. */
+    channelId: "UCAPpYDA69K9-nMZk-_9i9vw",
+    /**
+     * 설교만 골라낼 제목 키워드. 제목에 이 글자가 들어 있는 영상만 설교로 씁니다.
+     * 비워 두면 채널의 모든 영상을 씁니다. (예: "예배" → 금요기도회·성가대 영상 제외)
+     */
+    sermonKeyword: "",
+    /**
+     * 영상 제목·설명에서 예배 이름, 본문, 시리즈를 자동으로 뽑아낼지 여부.
+     * 현재 채널 형식: 제목 "(주일오전예배, 설교 제목)", 설명 "(주일오전예배, 로마서 5장 1~4절, 설교 제목)"
+     */
+    autoParse: true,
   },
 
   /**
@@ -157,7 +176,7 @@ export const church = {
    */
   nav: [
     { label: "교회소개", href: "/#about" },
-    { label: "예배·말씀", href: "/#sermon" },
+    { label: "예배·말씀", href: "/sermons" },
     { label: "다음세대", href: "/#next-gen" },
     { label: "교회소식", href: "/news" },
     { label: "오시는 길", href: "/#location" },
@@ -192,6 +211,14 @@ export function kakaoMapLinks() {
     view: `https://map.kakao.com/link/map/${name},${lat},${lng}`,
   };
 }
+
+/**
+ * 기본 설교자: 설교 md에 설교자가 없으면 담임목사 이름을 씁니다.
+ * 담임목사 이름이 아직 [자리표시]면 설교자를 표시하지 않습니다.
+ */
+export const defaultPreacher: string | undefined = isSet(church.pastor.name)
+  ? `${church.pastor.name} ${church.pastor.title === "담임목사" ? "목사" : church.pastor.title}`
+  : undefined;
 
 /** 2026-12-06 → 2026년 12월 6일 (주일) */
 export function formatDate(date: Date, withWeekday = false): string {
