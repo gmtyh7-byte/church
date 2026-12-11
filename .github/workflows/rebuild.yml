@@ -1,0 +1,37 @@
+# 유튜브에 새 설교가 올라오면 사이트에 반영되도록 Vercel 재배포를 요청합니다.
+# (설교 목록은 빌드할 때 유튜브 RSS에서 가져오므로, 다시 빌드해야 새 영상이 보입니다)
+#
+# 필요한 설정: GitHub 저장소 Settings → Secrets and variables → Actions →
+#   New repository secret, 이름 VERCEL_DEPLOY_HOOK, 값은 Vercel 배포 훅 주소 (README 참고)
+# 시크릿이 없으면 아무 일도 하지 않고 성공으로 끝납니다.
+
+name: 설교 영상 자동 갱신
+
+on:
+  schedule:
+    # GitHub 일정은 UTC 기준입니다. (한국 시간 = UTC + 9시간)
+    - cron: "0 3 * * *" # 매일 한국 시간 낮 12시
+    - cron: "0 6 * * 0" # 주일 한국 시간 오후 3시
+  workflow_dispatch: # Actions 탭에서 "Run workflow"로 바로 실행
+
+permissions: {}
+
+concurrency:
+  group: vercel-rebuild
+  cancel-in-progress: true
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Vercel 재배포 요청
+        env:
+          DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::notice::VERCEL_DEPLOY_HOOK 시크릿이 없어 건너뜁니다."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 -X POST "$DEPLOY_HOOK" > /dev/null
+          echo "Vercel 재배포를 요청했습니다."
