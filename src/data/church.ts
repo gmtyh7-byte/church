@@ -65,6 +65,11 @@ export const church = {
      */
     lat: 37.524986,
     lng: 126.804561,
+    /**
+     * 카카오맵 장소 번호. place.map.kakao.com/ 뒤의 숫자입니다.
+     * 있으면 "카카오맵에서 보기"·"길찾기"가 이 장소로 바로 열립니다. (비우면 좌표로 엽니다)
+     */
+    kakaoPlaceId: "10970707",
   },
 
   /** 대중교통 안내 */
@@ -206,7 +211,13 @@ export function telHref(phone: string): string | undefined {
 
 /** 카카오맵 길찾기 / 지도 보기 링크 */
 export function kakaoMapLinks() {
-  const { lat, lng } = church.address;
+  const { lat, lng, kakaoPlaceId } = church.address;
+  if (isSet(kakaoPlaceId)) {
+    return {
+      directions: `https://map.kakao.com/link/to/${kakaoPlaceId}`,
+      view: `https://place.map.kakao.com/${kakaoPlaceId}`,
+    };
+  }
   const name = encodeURIComponent(church.fullName);
   return {
     directions: `https://map.kakao.com/link/to/${name},${lat},${lng}`,
