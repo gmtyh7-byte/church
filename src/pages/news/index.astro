@@ -1,0 +1,83 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import NewsCard from "../../components/NewsCard.astro";
+import { church } from "../../data/church";
+import { getPublishedNews, newsCategories } from "../../lib/news";
+
+const news = await getPublishedNews();
+// 글이 하나라도 있는 분류만 버튼으로 보여 줍니다.
+const categories = newsCategories.filter((c) => news.some((n) => n.data.category === c));
+---
+
+<BaseLayout title="교회 소식" description={`${church.fullName}의 공지, 행사, 교육, 선교 소식을 전합니다.`}>
+  <PageHeader eyebrow="News" title="교회 소식" description="화평교회의 공지와 행사 소식을 전합니다." />
+
+  <section class="container-page py-12 lg:py-16">
+    {news.length > 0 ? (
+      <>
+        {categories.length > 1 && (
+          <div class="-mx-5 mb-8 overflow-x-auto px-5 sm:mx-0 sm:px-0" data-news-filter>
+            <div class="flex w-max gap-2" role="group" aria-label="분류별 보기">
+              {["전체", ...categories].map((c, i) => (
+                <button
+                  type="button"
+                  data-category={c}
+                  aria-pressed={i === 0 ? "true" : "false"}
+                  class="rounded-full border border-navy/15 bg-white px-4 py-2 text-sm font-medium text-navy/70 transition-colors hover:border-gold hover:text-gold aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-white"
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <ul class="grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3" data-news-list>
+          {news.map((item) => (
+            <li data-category={item.data.category}>
+              <NewsCard item={item} as="h2" />
+            </li>
+          ))}
+        </ul>
+        <p class="mt-6 hidden text-navy/60" data-news-empty>이 분류에는 아직 소식이 없습니다.</p>
+      </>
+    ) : (
+      <p class="text-navy/60">등록된 소식이 없습니다.</p>
+    )}
+  </section>
+</BaseLayout>
+
+<script>
+  // 분류 버튼: 자바스크립트가 꺼져 있으면 전체 목록이 그대로 보입니다.
+  const filter = document.querySelector<HTMLElement>("[data-news-filter]");
+  const list = document.querySelector<HTMLElement>("[data-news-list]");
+  const empty = document.querySelector<HTMLElement>("[data-news-empty]");
+
+  if (filter && list) {
+    const buttons = [...filter.querySelectorAll<HTMLButtonElement>("button[data-category]")];
+    const items = [...list.querySelectorAll<HTMLElement>("li[data-category]")];
+
+    const apply = (category: string) => {
+      const known = buttons.some((b) => b.dataset.category === category);
+      const active = known ? category : "전체";
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.category === active)));
+      let shown = 0;
+      items.forEach((li) => {
+        const show = active === "전체" || li.dataset.category === active;
+        li.hidden = !show;
+        if (show) shown++;
+      });
+      empty?.classList.toggle("hidden", shown > 0);
+
+      const url = new URL(location.href);
+      if (active === "전체") url.searchParams.delete("category");
+      else url.searchParams.set("category", active);
+      history.replaceState(null, "", url);
+    };
+
+    buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.category ?? "전체")));
+    const initial = new URLSearchParams(location.search).get("category");
+    if (initial) apply(initial);
+  }
+</script>

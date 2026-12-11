@@ -1,0 +1,28 @@
+---
+import type { NewsEntry } from "../lib/news";
+import { isoDate } from "../lib/news";
+import { formatDate } from "../data/church";
+import Icon from "./Icon.astro";
+
+interface Props {
+  item: NewsEntry;
+  /** 제목 태그 단계 (메인은 h3, 목록 페이지는 h2) */
+  as?: "h2" | "h3";
+}
+const { item, as: Heading = "h3" } = Astro.props;
+---
+
+<a
+  href={`/news/${item.id}`}
+  class="group flex h-full flex-col rounded-2xl border border-line bg-white p-6 transition-colors hover:border-gold/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+>
+  <div class="flex items-center justify-between gap-3 text-xs">
+    <span class="rounded-full bg-cream px-2.5 py-1 font-medium text-gold ring-1 ring-gold/20">{item.data.category}</span>
+    <time datetime={isoDate(item.data.date)} class="text-navy/50">{formatDate(item.data.date)}</time>
+  </div>
+  <Heading class="mt-4 text-lg leading-snug font-bold group-hover:text-gold">{item.data.title}</Heading>
+  {item.data.summary && <p class="mt-2 line-clamp-3 text-[15px] leading-relaxed text-navy/65">{item.data.summary}</p>}
+  <span class="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-medium text-navy/60 group-hover:text-gold">
+    자세히 보기 <Icon name="arrowRight" class="size-4 transition-transform group-hover:translate-x-0.5" />
+  </span>
+</a>

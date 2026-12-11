@@ -8,9 +8,11 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** 글 상세 페이지면 "article" */
+  type?: "website" | "article";
 }
 
-const { title, description = church.description, image } = Astro.props;
+const { title, description = church.description, image, type = "website" } = Astro.props;
 const pageTitle = title ? `${title} | ${church.fullName}` : `${church.fullName} | ${church.hero.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ?? (isSet(church.hero.image) ? church.hero.image : undefined);
@@ -48,7 +50,7 @@ const jsonLd = {
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#1E2A44" />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={type} />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:site_name" content={church.fullName} />
     <meta property="og:title" content={pageTitle} />

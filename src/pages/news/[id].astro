@@ -1,0 +1,70 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { formatDate } from "../../data/church";
+import { getPublishedNews, isoDate, type NewsEntry } from "../../lib/news";
+
+export async function getStaticPaths() {
+  const news = await getPublishedNews();
+  // 목록은 최신순이므로 newer = 앞 글, older = 뒤 글
+  return news.map((entry, i) => ({
+    params: { id: entry.id },
+    props: { entry, newer: news[i - 1], older: news[i + 1] },
+  }));
+}
+
+interface Props {
+  entry: NewsEntry;
+  newer?: NewsEntry;
+  older?: NewsEntry;
+}
+
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+const { title, date, category, summary } = entry.data;
+---
+
+<BaseLayout title={title} description={summary ?? `${formatDate(date)} ${category} 소식`} type="article">
+  <article>
+    <header class="bg-navy py-12 text-white lg:py-16">
+      <div class="container-page max-w-3xl">
+        <a href="/news" class="inline-flex items-center gap-1 text-sm text-white/60 hover:text-gold-light">
+          <Icon name="arrowLeft" class="size-4" /> 교회 소식
+        </a>
+        <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
+          <a href={`/news?category=${encodeURIComponent(category)}`} class="rounded-full bg-white/10 px-3 py-1 font-medium text-gold-light hover:bg-white/15">{category}</a>
+          <time datetime={isoDate(date)} class="text-white/60">{formatDate(date, true)}</time>
+        </div>
+        <h1 class="mt-4 text-2xl leading-snug font-bold sm:text-3xl lg:text-4xl">{title}</h1>
+        {summary && <p class="mt-4 text-white/70">{summary}</p>}
+      </div>
+    </header>
+
+    <div class="container-page max-w-3xl py-12 lg:py-16">
+      <div class="prose-church">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  <nav class="container-page max-w-3xl pb-16 lg:pb-24" aria-label="이전·다음 소식">
+    <div class="grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
+      {older ? (
+        <a href={`/news/${older.id}`} class="group rounded-2xl border border-line bg-white p-5 hover:border-gold/50">
+          <span class="flex items-center gap-1 text-xs text-navy/50"><Icon name="arrowLeft" class="size-3.5" /> 이전 소식</span>
+          <span class="mt-1.5 block font-medium leading-snug group-hover:text-gold">{older.data.title}</span>
+        </a>
+      ) : <span class="hidden sm:block" />}
+      {newer && (
+        <a href={`/news/${newer.id}`} class="group rounded-2xl border border-line bg-white p-5 text-right hover:border-gold/50">
+          <span class="flex items-center justify-end gap-1 text-xs text-navy/50">다음 소식 <Icon name="arrowRight" class="size-3.5" /></span>
+          <span class="mt-1.5 block font-medium leading-snug group-hover:text-gold">{newer.data.title}</span>
+        </a>
+      )}
+    </div>
+    <div class="mt-8 text-center">
+      <a href="/news" class="inline-flex items-center gap-2 rounded-xl border border-navy/15 bg-white px-6 py-3 font-medium hover:border-gold hover:text-gold">목록으로</a>
+    </div>
+  </nav>
+</BaseLayout>

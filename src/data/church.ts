@@ -159,7 +159,7 @@ export const church = {
     { label: "교회소개", href: "/#about" },
     { label: "예배·말씀", href: "/#sermon" },
     { label: "다음세대", href: "/#next-gen" },
-    { label: "교회소식", href: "/#news" },
+    { label: "교회소식", href: "/news" },
     { label: "오시는 길", href: "/#location" },
   ],
 };
