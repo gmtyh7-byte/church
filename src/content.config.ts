@@ -1,8 +1,6 @@
 import { defineCollection } from "astro:content";
-import { glob } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { church } from "./data/church";
-import { youtubeRssLoader } from "./lib/youtube-loader";
 
 /**
  * 설교 · 교회 소식 콘텐츠.
@@ -37,12 +35,13 @@ const sermons = defineCollection({
   }),
 });
 
-/** 유튜브 채널 RSS에서 가져온 영상 (빌드 때 자동) */
+/**
+ * 유튜브 영상 보관함 (src/data/youtube-videos.json).
+ * GitHub Action이 매일 채널 RSS에서 새 영상을 받아 이 파일에 쌓습니다. (scripts/fetch-youtube.ts)
+ * 빌드할 때는 유튜브에 접속하지 않고 이 파일만 읽습니다.
+ */
 const videos = defineCollection({
-  loader: youtubeRssLoader({
-    channelId: church.youtube.channelId,
-    keyword: church.youtube.sermonKeyword,
-  }),
+  loader: file("src/data/youtube-videos.json"),
   schema: z.object({
     id: z.string(),
     title: z.string(),
@@ -50,6 +49,7 @@ const videos = defineCollection({
     published: z.coerce.date(),
     thumbnail: z.string(),
     url: z.string(),
+    /** 처음 저장할 때의 조회수 (중복 업로드 정리용) */
     views: z.number().default(0),
   }),
 });

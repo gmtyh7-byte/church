@@ -191,8 +191,10 @@ async function loadSermons(): Promise<Sermon[]> {
 
   // 1) 유튜브 영상
   const fromVideos = new Map<string, Sermon & { views: number }>();
+  const keyword = church.youtube.sermonKeyword.trim();
   for (const { data: v } of videos) {
     if (hiddenVideos.has(v.id)) continue;
+    if (keyword && !v.title.includes(keyword)) continue;
     const parsed: ParsedVideo = church.youtube.autoParse ? parseVideo(v.title, v.description) : { title: v.title };
     const md = mdByVideo.get(v.id)?.data;
     const service = md?.service ?? serviceOf(parsed.serviceLabel) ?? "주일예배";
