@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hwapyeong-church.vercel.app/sitemap-index.xml
+Sitemap: https://church-nine-mocha.vercel.app/sitemap-index.xml

@@ -72,6 +72,6 @@ npm run videos   # 유튜브 RSS에서 새 영상 받기 (src/data/youtube-video
 ## 배포 (Vercel)
 
 1. vercel.com → Add New Project → 이 GitHub 저장소 선택 → Deploy (설정은 자동 인식)
-2. 발급된 주소(예: `https://hwapyeong-church.vercel.app`)를 `astro.config.mjs`의 `site`와 `public/robots.txt`에 반영
+2. 발급된 주소(예: `https://church-nine-mocha.vercel.app`)를 `astro.config.mjs`의 `site`와 `public/robots.txt`에 반영
 3. 카카오 개발자 콘솔 → 플랫폼 → Web 에 배포 주소 등록
 4. 구글 서치 콘솔 / 네이버 서치어드바이저에 `sitemap-index.xml` 제출

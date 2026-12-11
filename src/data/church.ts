@@ -167,7 +167,7 @@ export const church = {
   /**
    * 카카오맵 JavaScript 키.
    * https://developers.kakao.com → 내 애플리케이션 → 앱 키 → JavaScript 키.
-   * 플랫폼 → Web 에 사이트 주소(예: https://hwapyeong-church.vercel.app, http://localhost:4321)를 꼭 등록하세요.
+   * 플랫폼 → Web 에 사이트 주소(예: https://church-nine-mocha.vercel.app, http://localhost:4321)를 꼭 등록하세요.
    */
   kakaoMapKey: "[카카오맵 JavaScript 키]",
 
