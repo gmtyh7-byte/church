@@ -1,0 +1,60 @@
+---
+import { church, isSet } from "../../data/church";
+import Icon from "../Icon.astro";
+
+const { hero, worship } = church;
+const hasImage = isSet(hero.image);
+---
+
+<section id="about" aria-labelledby="hero-title">
+  <div class="relative isolate overflow-hidden bg-navy">
+    {hasImage ? (
+      <img src={hero.image} alt={hero.imageAlt} class="absolute inset-0 -z-10 size-full object-cover" fetchpriority="high" />
+    ) : (
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_20%,rgba(138,100,36,0.35),transparent_55%),radial-gradient(ellipse_at_10%_90%,rgba(255,255,255,0.06),transparent_50%)]" aria-hidden="true" />
+    )}
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/70 to-navy/30" aria-hidden="true" />
+
+    <div class="container-page flex min-h-[min(68svh,560px)] flex-col justify-center pt-16 pb-24 sm:min-h-[min(72svh,680px)] lg:pb-40">
+      <p class="text-sm font-medium tracking-[0.25em] text-gold-light">{church.fullName.toUpperCase()}</p>
+      <h1 id="hero-title" class="mt-4 max-w-2xl text-[2rem] leading-tight font-bold text-white sm:text-5xl sm:leading-tight">
+        {hero.tagline}
+      </h1>
+
+      <figure class="mt-8 max-w-xl border-l-2 border-gold pl-5">
+        <blockquote class="font-serif text-lg text-white/90 sm:text-xl">“{hero.motto}”</blockquote>
+        <figcaption class="mt-2 text-sm text-white/60">{hero.mottoVerse}</figcaption>
+      </figure>
+
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="#worship" class="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-gold-light">
+          예배 안내 <Icon name="arrowRight" class="size-4" />
+        </a>
+        <a href="#location" class="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10">
+          오시는 길
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 예배 시간 카드 -->
+  <div class="container-page relative z-10 -mt-12 lg:-mt-24">
+    <div id="worship" class="scroll-mt-24 rounded-2xl bg-white p-6 shadow-xl shadow-navy/10 ring-1 ring-line sm:p-8">
+      <div class="flex items-center gap-2">
+        <Icon name="clock" class="size-5 text-gold" />
+        <h2 class="text-xl font-bold">예배 시간</h2>
+      </div>
+      <ul class="mt-3 grid gap-x-10 overflow-hidden sm:grid-cols-2 lg:grid-cols-3">
+        {worship.map((w) => (
+          <li class="-mt-px flex items-baseline justify-between gap-4 border-t border-line py-3.5">
+            <span class="font-medium">{w.name}</span>
+            <span class="text-right">
+              <span class="font-serif font-bold text-navy">{w.time}</span>
+              <span class="ml-1.5 text-sm text-navy/50">{w.place}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

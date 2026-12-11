@@ -1,0 +1,53 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { church } from "../data/church";
+
+// 시행일·보호책임자는 실제 정보로 바꿔 주세요.
+const effectiveDate = "[2027년 1월 1일]";
+const officer = { name: "[개인정보 보호책임자]", role: "[직분]", phone: church.contact.phone, email: church.contact.email };
+---
+
+<BaseLayout title="개인정보 처리방침">
+  <PageHeader eyebrow="Privacy" title="개인정보 처리방침" />
+
+  <article class="container-page max-w-3xl py-14 leading-relaxed text-navy/80 lg:py-20 [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-navy [&_li]:mt-1 [&_ul]:list-disc [&_ul]:pl-5">
+    <p>
+      {church.fullName}(이하 “교회”)는 「개인정보 보호법」에 따라 정보주체의 개인정보를 보호하고 이와 관련한 고충을 신속하게 처리하기 위하여 다음과 같이 개인정보 처리방침을 수립·공개합니다.
+    </p>
+
+    <h2>1. 처리하는 개인정보 항목과 목적</h2>
+    <ul>
+      <li>새가족 등록: 이름, 연락처, 주소, 생년월일 — 새가족 안내 및 교적 관리</li>
+      <li>문의: 이름, 연락처 — 문의 응대</li>
+    </ul>
+    <p class="mt-2">이 홈페이지는 회원가입 기능이 없으며, 위 목적 외의 용도로 개인정보를 이용하지 않습니다.</p>
+
+    <h2>2. 보유 및 이용 기간</h2>
+    <p>개인정보는 수집·이용 목적이 달성되거나 정보주체가 삭제를 요청하면 지체 없이 파기합니다. 다만 교적 관리를 위해 교인으로 등록된 기간 동안은 보관할 수 있습니다.</p>
+
+    <h2>3. 제3자 제공 및 처리 위탁</h2>
+    <p>교회는 정보주체의 동의 없이 개인정보를 제3자에게 제공하지 않습니다. 홈페이지 운영을 위해 다음 서비스를 이용합니다.</p>
+    <ul>
+      <li>Vercel Inc. — 웹사이트 호스팅</li>
+      <li>Google LLC(YouTube) — 설교 영상 제공</li>
+      <li>Kakao Corp. — 지도 제공</li>
+    </ul>
+
+    <h2>4. 정보주체의 권리</h2>
+    <p>정보주체는 언제든지 개인정보 열람·정정·삭제·처리정지를 요구할 수 있으며, 아래 보호책임자에게 연락하시면 지체 없이 조치하겠습니다.</p>
+
+    <h2>5. 개인정보의 파기</h2>
+    <p>전자 파일은 복구할 수 없는 방법으로 삭제하고, 종이 문서는 분쇄하거나 소각합니다.</p>
+
+    <h2>6. 개인정보 보호책임자</h2>
+    <ul>
+      <li>성명: {officer.name} ({officer.role})</li>
+      <li>연락처: {officer.phone}</li>
+      <li>이메일: {officer.email}</li>
+    </ul>
+
+    <h2>7. 시행일</h2>
+    <p>이 개인정보 처리방침은 {effectiveDate}부터 적용됩니다.</p>
+  </article>
+</BaseLayout>

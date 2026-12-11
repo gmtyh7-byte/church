@@ -1,0 +1,31 @@
+---
+import { church } from "../../data/church";
+import SectionHeading from "../SectionHeading.astro";
+---
+
+<section id="next-gen" class="bg-navy py-16 text-white lg:py-24" aria-labelledby="next-gen-title">
+  <div class="container-page">
+    <SectionHeading
+      id="next-gen-title"
+      eyebrow="Next Generation"
+      title="다음세대"
+      description="아이부터 청년까지, 세대마다 눈높이에 맞는 예배와 공동체가 있습니다."
+      tone="light"
+    />
+
+    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {church.nextGen.map((dept, i) => (
+        <li class="flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-6 transition-colors hover:border-gold/50">
+          <span class="font-serif text-sm text-gold-light">{String(i + 1).padStart(2, "0")}</span>
+          <h3 class="mt-3 text-xl font-bold">{dept.name}</h3>
+          <p class="mt-1 text-sm text-white/55">{dept.age}</p>
+          <p class="mt-4 flex-1 text-[15px] leading-relaxed text-white/75">{dept.description}</p>
+          <dl class="mt-5 space-y-1 border-t border-white/10 pt-4 text-sm">
+            <div class="flex gap-3"><dt class="w-8 text-white/45">시간</dt><dd>{dept.time}</dd></div>
+            <div class="flex gap-3"><dt class="w-8 text-white/45">장소</dt><dd>{dept.place}</dd></div>
+          </dl>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

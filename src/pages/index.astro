@@ -1,6 +1,18 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/home/Hero.astro";
+import QuickLinks from "../components/home/QuickLinks.astro";
+import Sermon from "../components/home/Sermon.astro";
+import News from "../components/home/News.astro";
+import NextGen from "../components/home/NextGen.astro";
+import Location from "../components/home/Location.astro";
 ---
+
 <BaseLayout>
-  <div class="container-page py-24"><h1 class="text-3xl">화평교회</h1></div>
+  <Hero />
+  <QuickLinks />
+  <Sermon />
+  <News />
+  <NextGen />
+  <Location />
 </BaseLayout>

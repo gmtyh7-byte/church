@@ -1,0 +1,145 @@
+---
+import { church, isSet, kakaoMapLinks, telHref } from "../../data/church";
+import SectionHeading from "../SectionHeading.astro";
+import Icon, { type IconName } from "../Icon.astro";
+
+const { address, contact, transit, parking, kakaoMapKey } = church;
+const tel = telHref(contact.phone);
+const map = kakaoMapLinks();
+const hasKey = isSet(kakaoMapKey);
+const transitIcon: Record<string, IconName> = { subway: "subway", bus: "bus" };
+---
+
+<section id="location" class="bg-white py-16 lg:py-24" aria-labelledby="location-title">
+  <div class="container-page">
+    <SectionHeading id="location-title" eyebrow="Location" title="오시는 길" />
+
+    <div class="grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
+      <!-- 지도 -->
+      <div class="relative aspect-[4/3] overflow-hidden rounded-2xl bg-cream ring-1 ring-line sm:aspect-[16/10] lg:aspect-auto lg:min-h-[420px]">
+        {hasKey ? (
+          <div
+            id="kakao-map"
+            class="absolute inset-0"
+            data-key={kakaoMapKey}
+            data-lat={address.lat}
+            data-lng={address.lng}
+            data-name={church.fullName}
+            role="region"
+            aria-label={`${church.fullName} 위치 지도`}
+          />
+        ) : (
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-navy/60">
+            <Icon name="mapPin" class="size-10 text-gold" strokeWidth={1.25} />
+            <p class="text-sm">카카오맵 키를 등록하면 이곳에 지도가 표시됩니다.</p>
+            <a href={map.view} target="_blank" rel="noopener" class="text-sm font-medium text-navy underline underline-offset-4 hover:text-gold">카카오맵에서 보기</a>
+          </div>
+        )}
+      </div>
+
+      <!-- 안내 -->
+      <div class="flex flex-col">
+        <div class="flex gap-3">
+          <Icon name="mapPin" class="mt-0.5 size-5 shrink-0 text-gold" />
+          <div>
+            <p class="font-bold">{address.road}</p>
+            <p class="mt-1 text-sm text-navy/55">지번 {address.jibun}</p>
+          </div>
+        </div>
+
+        <ul class="mt-6 space-y-4 border-t border-line pt-6">
+          {transit.map((t) => (
+            <li class="flex gap-3">
+              <Icon name={transitIcon[t.type] ?? "mapPin"} class="mt-0.5 size-5 shrink-0 text-gold" />
+              <div>
+                <p class="text-sm font-medium text-navy/55">{t.label}</p>
+                <p class="mt-0.5">{t.text}</p>
+              </div>
+            </li>
+          ))}
+          <li class="flex gap-3">
+            <Icon name="car" class="mt-0.5 size-5 shrink-0 text-gold" />
+            <div>
+              <p class="text-sm font-medium text-navy/55">주차</p>
+              <p class="mt-0.5">{parking}</p>
+            </div>
+          </li>
+          <li class="flex gap-3">
+            <Icon name="phone" class="mt-0.5 size-5 shrink-0 text-gold" />
+            <div>
+              <p class="text-sm font-medium text-navy/55">문의</p>
+              <p class="mt-0.5">{contact.phone}</p>
+            </div>
+          </li>
+        </ul>
+
+        <!-- 버튼: 모바일은 전화 걸기 + 길찾기, 데스크톱은 길찾기 -->
+        <div class="mt-8 grid grid-cols-2 gap-3 lg:mt-auto lg:grid-cols-1 lg:pt-8">
+          {tel && (
+            <a href={tel} class="flex items-center justify-center gap-2 rounded-xl border border-navy/15 py-3.5 font-medium lg:hidden">
+              <Icon name="phone" class="size-5" /> 전화 걸기
+            </a>
+          )}
+          <a
+            href={map.directions}
+            target="_blank"
+            rel="noopener"
+            class:list={[
+              "flex items-center justify-center gap-2 rounded-xl bg-navy py-3.5 font-medium text-white transition-colors hover:bg-gold",
+              !tel && "col-span-2 lg:col-span-1",
+            ]}
+          >
+            <Icon name="navigation" class="size-5" /> 길찾기
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 카카오맵 키가 있을 때만 #kakao-map 요소가 생기며, 없으면 아무 일도 하지 않습니다.
+  declare global {
+    interface Window {
+      kakao: any;
+    }
+  }
+
+  const el = document.getElementById("kakao-map");
+
+  function initMap(el: HTMLElement) {
+    const { kakao } = window;
+    const pos = new kakao.maps.LatLng(Number(el.dataset.lat), Number(el.dataset.lng));
+    const map = new kakao.maps.Map(el, { center: pos, level: 3 });
+    new kakao.maps.Marker({ map, position: pos });
+    const label = document.createElement("div");
+    label.textContent = el.dataset.name ?? "";
+    label.style.cssText =
+      "padding:6px 12px;background:#1E2A44;color:#fff;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;transform:translateY(-48px)";
+    new kakao.maps.CustomOverlay({ map, position: pos, content: label, yAnchor: 1 });
+    map.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.RIGHT);
+    map.setZoomable(false); // 스크롤 중 지도 확대 방지 (버튼으로만 확대)
+    window.addEventListener("resize", () => map.setCenter(pos));
+  }
+
+  function loadSdk(el: HTMLElement) {
+    const s = document.createElement("script");
+    s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${el.dataset.key}&autoload=false`;
+    s.onload = () => window.kakao.maps.load(() => initMap(el));
+    document.head.appendChild(s);
+  }
+
+  // 지도 영역이 화면에 가까워질 때 SDK를 불러옵니다.
+  if (el) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          loadSdk(el);
+        }
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(el);
+  }
+</script>
