@@ -1,0 +1,151 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import SeriesBadge from "../../components/SeriesBadge.astro";
+import Pagination from "../../components/Pagination.astro";
+import Icon from "../../components/Icon.astro";
+import { church, isSet } from "../../data/church";
+import { getSermons, isoDate, shortDate, SERMONS_PER_PAGE, type Sermon } from "../../lib/sermons";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const sermons = await getSermons();
+  // 설교가 하나도 없어도 /sermons 한 쪽은 만듭니다.
+  return paginate(sermons, { pageSize: SERMONS_PER_PAGE, props: { all: sermons } });
+}) satisfies GetStaticPaths;
+
+const { page, all } = Astro.props as { page: Page<Sermon>; all: Sermon[] };
+const onPage = new Set(page.data.map((s) => s.id));
+// 설교자가 한 명도 없으면(담임목사 이름 미입력 등) 설교자 칸을 숨깁니다.
+const showPreacher = all.some((s) => s.preacher);
+
+/** 검색용 글자: 띄어쓰기 없이 소문자로 ("로마서5장"으로도 찾을 수 있게) */
+const searchText = (s: Sermon) =>
+  [s.title, s.scripture, s.preacher, s.series, s.serviceLabel].filter(Boolean).join(" ").toLowerCase().replace(/\s+/g, "");
+
+const title = page.currentPage > 1 ? `설교 (${page.currentPage}쪽)` : "설교";
+---
+
+<BaseLayout title={title} description={`${church.fullName} 주일·수요 예배 설교 영상을 다시 볼 수 있습니다.`}>
+  <PageHeader eyebrow="Sermon" title="설교" description="예배 때 전한 말씀을 다시 들을 수 있습니다." />
+
+  <section class="container-page py-10 lg:py-14">
+    {all.length > 0 ? (
+      <>
+        <!-- 검색: 자바스크립트가 켜져 있을 때만 보입니다 -->
+        <form role="search" class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" data-sermon-search hidden>
+          <label class="relative block w-full sm:max-w-sm">
+            <span class="sr-only">설교 검색</span>
+            <svg viewBox="0 0 24 24" class="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-navy/40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" stroke-linecap="round" /></svg>
+            <input
+              type="search"
+              name="q"
+              placeholder="제목, 본문, 설교자 검색"
+              autocomplete="off"
+              class="w-full rounded-full border border-line bg-white py-3 pr-4 pl-11 text-[15px] outline-none placeholder:text-navy/40 focus:border-gold focus:ring-2 focus:ring-gold/20"
+            />
+          </label>
+          <p class="text-sm text-navy/55" aria-live="polite" data-sermon-count>전체 {all.length}편</p>
+        </form>
+
+        <table class="w-full border-t-2 border-navy text-left">
+          <thead class="hidden md:table-header-group">
+            <tr class="border-b border-line text-sm text-navy/55">
+              <th scope="col" class="py-3.5 pl-3 font-medium">제목</th>
+              <th scope="col" class:list={["py-3.5 font-medium", showPreacher ? "w-[28%]" : "w-[34%]"]}>본문</th>
+              {showPreacher && <th scope="col" class="w-36 py-3.5 font-medium">설교자</th>}
+              <th scope="col" class="w-32 py-3.5 pr-3 text-right font-medium">날짜</th>
+            </tr>
+          </thead>
+          <tbody data-sermon-rows>
+            {all.map((s) => {
+              const meta = [s.scripture, s.preacher].filter(Boolean);
+              return (
+                <tr
+                  class="flex flex-wrap items-baseline gap-x-2 gap-y-1 border-b border-line px-1 py-4 transition-colors md:table-row md:px-0 md:py-0 md:hover:bg-white"
+                  data-search={searchText(s)}
+                  data-on-page={onPage.has(s.id) ? "" : undefined}
+                  hidden={!onPage.has(s.id)}
+                >
+                  <td class="w-full md:w-auto md:py-4 md:pl-3">
+                    <SeriesBadge series={s.series} class="mr-1.5" />
+                    <a href={`/sermons/${s.id}`} class="font-medium text-navy hover:text-gold md:text-[15px]">{s.title}</a>
+                  </td>
+                  <td class:list={["text-sm text-navy/60 md:py-4 md:text-[15px] md:text-navy/75", !s.scripture && "hidden md:table-cell"]}>
+                    {s.scripture ?? <span class="text-navy/30">—</span>}
+                  </td>
+                  {showPreacher && (
+                    <td class:list={["text-sm text-navy/60 md:py-4 md:text-[15px] md:text-navy/75", !s.preacher && "hidden md:table-cell", s.scripture && "before:mr-2 before:text-navy/30 before:content-['·'] md:before:hidden"]}>
+                      {s.preacher ?? <span class="text-navy/30">—</span>}
+                    </td>
+                  )}
+                  <td class:list={["text-sm text-navy/60 md:py-4 md:pr-3 md:text-right", meta.length > 0 && "before:mr-2 before:text-navy/30 before:content-['·'] md:before:hidden"]}>
+                    <time datetime={isoDate(s.date)} class="tabular-nums">{shortDate(s.date)}</time>
+                    {s.serviceLabel && <span class="text-xs text-navy/40 md:block"><span class="md:hidden"> · </span>{s.serviceLabel}</span>}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p class="py-16 text-center text-navy/55" data-sermon-empty hidden>검색 결과가 없습니다.</p>
+
+        <Pagination current={page.currentPage} last={page.lastPage} base="/sermons" />
+      </>
+    ) : (
+      <p class="text-navy/60">등록된 설교가 없습니다.</p>
+    )}
+
+    {isSet(church.links.youtube) && (
+      <div class="mt-12 text-center">
+        <a href={church.links.youtube} target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-xl border border-navy/15 bg-white px-6 py-3.5 font-medium transition-colors hover:border-gold hover:text-gold">
+          <Icon name="youtube" class="size-5" /> 유튜브 채널에서 더 보기
+        </a>
+      </div>
+    )}
+  </section>
+</BaseLayout>
+
+<script>
+  // 설교 검색: 모든 설교 줄이 페이지에 들어 있고, 검색어가 있으면 전체에서 찾아 보여 줍니다.
+  // 자바스크립트가 꺼져 있으면 검색창이 숨겨진 채로 이 쪽의 목록만 보입니다.
+  const form = document.querySelector<HTMLFormElement>("[data-sermon-search]");
+  const tbody = document.querySelector<HTMLElement>("[data-sermon-rows]");
+
+  if (form && tbody) {
+    const input = form.querySelector<HTMLInputElement>('input[name="q"]')!;
+    const count = form.querySelector<HTMLElement>("[data-sermon-count]")!;
+    const empty = document.querySelector<HTMLElement>("[data-sermon-empty]");
+    const pagination = document.querySelector<HTMLElement>("[data-pagination]");
+    const rows = [...tbody.querySelectorAll<HTMLTableRowElement>("tr[data-search]")];
+    const total = count.textContent;
+
+    const apply = (raw: string) => {
+      const q = raw.trim().toLowerCase().replace(/\s+/g, "");
+      let shown = 0;
+      rows.forEach((tr) => {
+        const show = q ? tr.dataset.search!.includes(q) : tr.hasAttribute("data-on-page");
+        tr.hidden = !show;
+        if (show) shown++;
+      });
+      if (pagination) pagination.hidden = Boolean(q);
+      if (empty) empty.hidden = shown > 0;
+      count.textContent = q ? `검색 결과 ${shown}편` : total;
+
+      const url = new URL(location.href);
+      if (q) url.searchParams.set("q", raw.trim());
+      else url.searchParams.delete("q");
+      history.replaceState(null, "", url);
+    };
+
+    form.hidden = false;
+    form.addEventListener("submit", (e) => e.preventDefault());
+    input.addEventListener("input", () => apply(input.value));
+
+    const initial = new URLSearchParams(location.search).get("q");
+    if (initial) {
+      input.value = initial;
+      apply(initial);
+    }
+  }
+</script>

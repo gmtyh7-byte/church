@@ -1,0 +1,37 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  current: number;
+  last: number;
+  /** 1쪽 주소 (예: /sermons). 2쪽부터는 /sermons/2 */
+  base: string;
+}
+const { current, last, base } = Astro.props;
+const href = (n: number) => (n === 1 ? base : `${base}/${n}`);
+
+// 현재 쪽 주변 5개만 (1 … 4 5 [6] 7 8 … 20)
+const start = Math.max(1, Math.min(current - 2, last - 4));
+const pages = Array.from({ length: Math.min(5, last) }, (_, i) => start + i);
+const btn = "flex size-10 items-center justify-center rounded-full text-sm font-medium transition-colors";
+---
+
+{last > 1 && (
+  <nav class="mt-10 flex items-center justify-center gap-1" aria-label="쪽 이동" data-pagination>
+    {current > 1 ? (
+      <a href={href(current - 1)} class={`${btn} text-navy/70 hover:bg-white hover:text-gold`} aria-label="이전 쪽" rel="prev"><Icon name="arrowLeft" class="size-4" /></a>
+    ) : <span class={`${btn} text-navy/20`} aria-hidden="true"><Icon name="arrowLeft" class="size-4" /></span>}
+
+    {pages[0] > 1 && <><a href={href(1)} class={`${btn} text-navy/70 hover:bg-white`}>1</a>{pages[0] > 2 && <span class="px-1 text-navy/40">…</span>}</>}
+    {pages.map((n) => (
+      n === current
+        ? <span class={`${btn} bg-navy text-white`} aria-current="page">{n}</span>
+        : <a href={href(n)} class={`${btn} text-navy/70 hover:bg-white hover:text-gold`}>{n}</a>
+    ))}
+    {pages[pages.length - 1] < last && <>{pages[pages.length - 1] < last - 1 && <span class="px-1 text-navy/40">…</span>}<a href={href(last)} class={`${btn} text-navy/70 hover:bg-white`}>{last}</a></>}
+
+    {current < last ? (
+      <a href={href(current + 1)} class={`${btn} text-navy/70 hover:bg-white hover:text-gold`} aria-label="다음 쪽" rel="next"><Icon name="arrowRight" class="size-4" /></a>
+    ) : <span class={`${btn} text-navy/20`} aria-hidden="true"><Icon name="arrowRight" class="size-4" /></span>}
+  </nav>
+)}

@@ -149,6 +149,12 @@ export function serviceDate(published: Date, label?: string): Date {
 
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 
+/** 2026-12-06 → 2026.12.06 (목록용) */
+export const shortDate = (d: Date) => isoDate(d).replaceAll("-", ".");
+
+/** 설교 목록 한 페이지에 보여 줄 개수 */
+export const SERMONS_PER_PAGE = 15;
+
 /* ───────────────────────── 합치기 ───────────────────────── */
 
 /** md 값이 [자리표시]거나 비었으면 무시 */
