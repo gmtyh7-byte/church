@@ -1,0 +1,207 @@
+/**
+ * ─────────────────────────────────────────────────────────────
+ *  화평교회 기본 정보
+ *  교회 정보는 이 파일만 고치면 사이트 전체에 반영됩니다.
+ *
+ *  [대괄호]로 감싼 값은 아직 정해지지 않은 자리표시입니다.
+ *  실제 값으로 바꿀 때는 대괄호까지 함께 지워 주세요.
+ *  예) phone: "[032-000-0000]"  →  phone: "032-123-4567"
+ *
+ *  ※ 설교 영상과 교회 소식은 src/content/ 폴더에서 관리합니다.
+ *    (나중에 Decap CMS 관리자 페이지에서 수정할 수 있게 됩니다)
+ * ─────────────────────────────────────────────────────────────
+ */
+
+export const church = {
+  /** 교회 이름 */
+  name: "화평교회",
+  /** 지역명을 붙인 이름 (검색·제목용) */
+  fullName: "부천 화평교회",
+  nameEn: "[Hwapyeong Church]",
+  /** 소속 교단 (예: 대한예수교장로회 합동) */
+  denomination: "[교단명]",
+
+  /** 히어로 영역 */
+  hero: {
+    tagline: "원종동에서 함께 예배하는 교회",
+    /** 올해 교회 표어 */
+    motto: "[교회 표어]",
+    /** 표어 성경 구절 (예: 에베소서 4:3) */
+    mottoVerse: "[표어 성경 구절]",
+    /**
+     * 히어로 배경 사진 경로.
+     * public/images/ 폴더에 사진(가로 1920px 이상 권장)을 넣고
+     * "/images/파일이름.jpg" 형태로 적어 주세요. 비워 두면 남색 배경이 나옵니다.
+     */
+    image: "",
+    imageAlt: "화평교회 예배당 전경",
+  },
+
+  /** 검색엔진·SNS 미리보기에 쓰이는 소개 문구 */
+  description:
+    "부천시 오정구 원종동에 있는 화평교회입니다. 예배 시간, 설교 영상, 교회 소식, 오시는 길을 안내합니다.",
+
+  pastor: {
+    name: "[담임목사 이름]",
+    title: "담임목사",
+  },
+
+  contact: {
+    phone: "[032-000-0000]",
+    fax: "[032-000-0000]",
+    email: "[church@example.com]",
+  },
+
+  address: {
+    /** 도로명 주소 */
+    road: "[경기도 부천시 오정구 OO로 00]",
+    /** 지번 주소 */
+    jibun: "[경기도 부천시 오정구 원종동 000-00]",
+    postalCode: "[00000]",
+    /**
+     * 지도 좌표 (위도/경도).
+     * 카카오맵에서 교회를 검색 → 공유 → 좌표 확인, 또는 지도 우클릭으로 확인할 수 있습니다.
+     * 현재 값은 원종역 부근 임시 좌표입니다.
+     */
+    lat: 37.5222,
+    lng: 126.8043,
+  },
+
+  /** 대중교통 안내 */
+  transit: [
+    { type: "subway", label: "지하철", text: "서해선 원종역 [0]번 출구에서 도보 약 [0]분" },
+    { type: "bus", label: "버스", text: "[정류장 이름] 정류장 하차 — [버스 번호]" },
+  ],
+
+  /** 주차 안내 */
+  parking: "[교회 주차장 이용 가능 (약 00대) / 주일에는 OO 주차장 이용]",
+
+  /** 헌금 계좌 */
+  offering: {
+    bank: "[은행명]",
+    account: "[000-000000-00-000]",
+    holder: "[예금주]",
+  },
+
+  /**
+   * 예배 시간.
+   * 필요 없는 항목은 줄째 지우고, 필요한 예배는 같은 모양으로 추가하면 됩니다.
+   */
+  worship: [
+    { name: "주일 1부 예배", time: "[오전 9:00]", place: "[본당]" },
+    { name: "주일 2부 예배", time: "[오전 11:00]", place: "[본당]" },
+    { name: "주일 오후 예배", time: "[오후 2:00]", place: "[본당]" },
+    { name: "수요 예배", time: "[오후 7:30]", place: "[본당]" },
+    { name: "금요 기도회", time: "[오후 8:30]", place: "[본당]" },
+    { name: "새벽 기도회", time: "[월–토 오전 5:30]", place: "[본당]" },
+  ],
+
+  /** 다음세대(교회학교) */
+  nextGen: [
+    {
+      name: "영유아부",
+      age: "[0–7세]",
+      time: "[주일 오전 11:00]",
+      place: "[교육관 1층]",
+      description: "부모와 함께 예배하며 하나님의 사랑을 처음 배웁니다.",
+    },
+    {
+      name: "유초등부",
+      age: "[초등 1–6학년]",
+      time: "[주일 오전 11:00]",
+      place: "[교육관 2층]",
+      description: "말씀과 찬양으로 믿음의 기초를 세웁니다.",
+    },
+    {
+      name: "중고등부",
+      age: "[중1–고3]",
+      time: "[주일 오전 11:00]",
+      place: "[교육관 3층]",
+      description: "질문하고 고민하며 함께 자라는 공동체입니다.",
+    },
+    {
+      name: "청년부",
+      age: "[20–30대]",
+      time: "[주일 오후 2:00]",
+      place: "[소예배실]",
+      description: "예배와 교제로 삶의 자리에서 그리스도를 따릅니다.",
+    },
+  ],
+
+  /** 외부 링크 */
+  links: {
+    /** 유튜브 채널 주소 (예: https://www.youtube.com/@채널이름) */
+    youtube: "[유튜브 채널 주소]",
+    /** 새가족 등록 신청서 (구글 폼 등). 비워 두면 전화 안내만 표시됩니다. */
+    newcomerForm: "[새가족 등록 신청서 주소]",
+    /** 이번 주 주보 (PDF 주소 등). 비워 두면 교회 소식으로 이동합니다. */
+    bulletin: "[이번 주 주보 주소]",
+  },
+
+  /**
+   * 카카오맵 JavaScript 키.
+   * https://developers.kakao.com → 내 애플리케이션 → 앱 키 → JavaScript 키.
+   * 플랫폼 → Web 에 사이트 주소(예: https://hwapyeong-church.vercel.app, http://localhost:4321)를 꼭 등록하세요.
+   */
+  kakaoMapKey: "[카카오맵 JavaScript 키]",
+
+  /** 검색엔진 소유 확인 코드 (meta 태그의 content 값만 붙여 넣기) */
+  verification: {
+    google: "[구글 서치 콘솔 확인 코드]",
+    naver: "[네이버 서치어드바이저 확인 코드]",
+  },
+
+  /**
+   * 상단 메뉴.
+   * 하위 페이지를 만들면 href 를 "/about" 처럼 바꿔 주세요.
+   */
+  nav: [
+    { label: "교회소개", href: "/#about" },
+    { label: "예배·말씀", href: "/#sermon" },
+    { label: "다음세대", href: "/#next-gen" },
+    { label: "교회소식", href: "/#news" },
+    { label: "오시는 길", href: "/#location" },
+  ],
+};
+
+/* ───────── 아래는 사이트에서 쓰는 도우미 함수입니다. 고치지 않아도 됩니다. ───────── */
+
+/** 값이 비어 있거나 [자리표시] 상태면 false */
+export function isSet(value?: string | null): value is string {
+  if (!value) return false;
+  const v = value.trim();
+  return v.length > 0 && !(v.startsWith("[") && v.endsWith("]"));
+}
+
+/** 값이 채워져 있으면 그 값, 아니면 대체 값 */
+export function orElse(value: string | undefined, fallback: string): string {
+  return isSet(value) ? value : fallback;
+}
+
+/** 전화 걸기 링크 (tel:) */
+export function telHref(phone: string): string | undefined {
+  return isSet(phone) ? `tel:${phone.replace(/[^0-9+]/g, "")}` : undefined;
+}
+
+/** 카카오맵 길찾기 / 지도 보기 링크 */
+export function kakaoMapLinks() {
+  const { lat, lng } = church.address;
+  const name = encodeURIComponent(church.fullName);
+  return {
+    directions: `https://map.kakao.com/link/to/${name},${lat},${lng}`,
+    view: `https://map.kakao.com/link/map/${name},${lat},${lng}`,
+  };
+}
+
+/** 2026-12-06 → 2026년 12월 6일 (주일) */
+export function formatDate(date: Date, withWeekday = false): string {
+  const text = new Intl.DateTimeFormat("ko-KR", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "Asia/Seoul",
+  }).format(date);
+  if (!withWeekday) return text;
+  const day = new Intl.DateTimeFormat("ko-KR", { weekday: "short", timeZone: "Asia/Seoul" }).format(date);
+  return `${text} (${day === "일" ? "주일" : day})`;
+}
