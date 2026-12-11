@@ -48,7 +48,7 @@ const transitIcon: Record<string, IconName> = { subway: "subway", bus: "bus" };
         </div>
 
         <ul class="mt-6 space-y-4 border-t border-line pt-6">
-          {transit.map((t) => (
+          {transit.filter((t) => isSet(t.text)).map((t) => (
             <li class="flex gap-3">
               <Icon name={transitIcon[t.type] ?? "mapPin"} class="mt-0.5 size-5 shrink-0 text-gold" />
               <div>
@@ -57,13 +57,15 @@ const transitIcon: Record<string, IconName> = { subway: "subway", bus: "bus" };
               </div>
             </li>
           ))}
-          <li class="flex gap-3">
-            <Icon name="car" class="mt-0.5 size-5 shrink-0 text-gold" />
-            <div>
-              <p class="text-sm font-medium text-navy/55">주차</p>
-              <p class="mt-0.5">{parking}</p>
-            </div>
-          </li>
+          {isSet(parking) && (
+            <li class="flex gap-3">
+              <Icon name="car" class="mt-0.5 size-5 shrink-0 text-gold" />
+              <div>
+                <p class="text-sm font-medium text-navy/55">주차</p>
+                <p class="mt-0.5">{parking}</p>
+              </div>
+            </li>
+          )}
           <li class="flex gap-3">
             <Icon name="phone" class="mt-0.5 size-5 shrink-0 text-gold" />
             <div>
