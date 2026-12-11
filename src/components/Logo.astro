@@ -1,0 +1,17 @@
+---
+import { church } from "../data/church";
+
+interface Props {
+  variant?: "dark" | "light";
+}
+const { variant = "dark" } = Astro.props;
+const text = variant === "dark" ? "text-navy" : "text-white";
+---
+
+<a href="/" class={`flex items-center gap-2.5 ${text}`} aria-label={`${church.name} 홈`}>
+  <svg viewBox="0 0 32 32" class="size-8 shrink-0" aria-hidden="true">
+    <circle cx="16" cy="16" r="15" fill="none" stroke="#8A6424" stroke-width="1.5" />
+    <path d="M16 7v18M10 13h12" stroke="#8A6424" stroke-width="2.25" stroke-linecap="round" />
+  </svg>
+  <span class="font-serif text-xl font-bold tracking-tight">{church.name}</span>
+</a>

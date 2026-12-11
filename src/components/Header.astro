@@ -1,0 +1,96 @@
+---
+import { church } from "../data/church";
+import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
+---
+
+<header id="site-header" class="sticky top-0 z-50 border-b border-transparent bg-cream/95 backdrop-blur transition-[border-color,box-shadow] duration-200">
+  <div class="container-page flex h-16 items-center justify-between lg:h-20">
+    <Logo />
+
+    <nav class="hidden lg:block" aria-label="주 메뉴">
+      <ul class="flex items-center gap-1">
+        {church.nav.map((item) => (
+          <li>
+            <a href={item.href} class="rounded-md px-4 py-2 text-[15px] font-medium text-navy/80 transition-colors hover:text-gold">
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href="/newcomer"
+        class="hidden items-center gap-1.5 rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-gold sm:inline-flex"
+      >
+        <Icon name="userPlus" class="size-4" />
+        새가족 등록
+      </a>
+      <button
+        id="menu-toggle"
+        type="button"
+        class="-mr-2 inline-flex size-11 items-center justify-center rounded-md text-navy lg:hidden"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        aria-label="메뉴 열기"
+      >
+        <span data-icon="open"><Icon name="menu" class="size-6" /></span>
+        <span data-icon="close" class="hidden"><Icon name="close" class="size-6" /></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 모바일 메뉴 -->
+  <div id="mobile-menu" class="hidden border-t border-line bg-cream lg:hidden">
+    <nav class="container-page py-3" aria-label="모바일 메뉴">
+      <ul class="divide-y divide-line">
+        {church.nav.map((item) => (
+          <li>
+            <a href={item.href} class="flex items-center justify-between py-4 text-base font-medium text-navy">
+              {item.label}
+              <Icon name="arrowRight" class="size-4 text-gold" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a
+        href="/newcomer"
+        class="mt-3 mb-2 flex items-center justify-center gap-2 rounded-xl bg-navy py-3.5 font-medium text-white"
+      >
+        <Icon name="userPlus" class="size-5" />
+        새가족 등록
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.getElementById("site-header")!;
+  const toggle = document.getElementById("menu-toggle")!;
+  const menu = document.getElementById("mobile-menu")!;
+  const iconOpen = toggle.querySelector('[data-icon="open"]')!;
+  const iconClose = toggle.querySelector('[data-icon="close"]')!;
+
+  function setOpen(open: boolean) {
+    menu.classList.toggle("hidden", !open);
+    iconOpen.classList.toggle("hidden", open);
+    iconClose.classList.toggle("hidden", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+  }
+
+  toggle.addEventListener("click", () => setOpen(menu.classList.contains("hidden")));
+  menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && setOpen(false));
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => e.matches && setOpen(false));
+
+  const onScroll = () => {
+    const scrolled = window.scrollY > 8;
+    header.classList.toggle("border-line", scrolled);
+    header.classList.toggle("shadow-sm", scrolled);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+</script>
