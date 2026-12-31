@@ -28,17 +28,17 @@ const summary = isSet(entry.data.summary) ? entry.data.summary : undefined;
 
 <BaseLayout title={title} description={summary ?? `${formatDate(date)} ${category} 소식`} type="article">
   <article>
-    <header class="bg-navy py-12 text-white lg:py-16">
+    <header class="border-b-[3px] border-gold-light bg-sand py-12 text-navy lg:py-16">
       <div class="container-page max-w-3xl">
-        <a href="/news" class="inline-flex items-center gap-1 text-sm text-white/60 hover:text-gold-light">
+        <a href="/news" class="inline-flex items-center gap-1 text-sm text-navy/70 hover:text-gold">
           <Icon name="arrowLeft" class="size-4" /> 교회 소식
         </a>
         <div class="mt-6 flex flex-wrap items-center gap-3 text-sm">
-          <a href={`/news?category=${encodeURIComponent(category)}`} class="rounded-full bg-white/10 px-3 py-1 font-medium text-gold-light hover:bg-white/15">{category}</a>
-          <time datetime={isoDate(date)} class="text-white/60">{formatDate(date, true)}</time>
+          <a href={`/news?category=${encodeURIComponent(category)}`} class="rounded-full border border-line bg-white px-3 py-1 font-medium text-gold hover:border-gold/50">{category}</a>
+          <time datetime={isoDate(date)} class="text-navy/70">{formatDate(date, true)}</time>
         </div>
         <h1 class="mt-4 text-2xl leading-snug font-bold sm:text-3xl lg:text-4xl">{title}</h1>
-        {summary && <p class="mt-4 text-white/70">{summary}</p>}
+        {summary && <p class="mt-4 text-navy/70">{summary}</p>}
       </div>
     </header>
 

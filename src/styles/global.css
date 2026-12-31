@@ -6,6 +6,8 @@
   --color-gold: #8a6424;
   --color-gold-light: #b8904a;
   --color-cream: #f7f5f0;
+  /* 상단 머리 영역·강조 섹션의 밝은 크림 */
+  --color-sand: #f3ede1;
   --color-line: #e4dfd4;
 
   --font-serif: "Noto Serif KR", ui-serif, Georgia, serif;

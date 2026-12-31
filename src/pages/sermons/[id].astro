@@ -36,9 +36,9 @@ const description = [formatDate(sermon.date), sermon.serviceLabel ?? sermon.serv
 
 <BaseLayout title={sermon.title} description={description} image={sermon.thumbnail} type="article">
   <article>
-    <div class="bg-navy pt-6 pb-24 lg:pt-8 lg:pb-32">
+    <div class="border-b-[3px] border-gold-light bg-sand pt-6 pb-24 lg:pt-8 lg:pb-32">
       <div class="container-page max-w-4xl">
-        <a href="/sermons" class="inline-flex items-center gap-1 text-sm text-white/60 hover:text-gold-light">
+        <a href="/sermons" class="inline-flex items-center gap-1 text-sm text-navy/70 hover:text-gold">
           <Icon name="arrowLeft" class="size-4" /> 설교 목록
         </a>
       </div>

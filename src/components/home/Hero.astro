@@ -9,35 +9,42 @@ const hasVerse = isSet(hero.mottoVerse);
 // 시간이 정해진 예배만 보여 줍니다 ([자리표시]인 줄은 숨김)
 const times = worship.filter((w) => isSet(w.time));
 const phone = isSet(church.contact.phone) ? church.contact.phone : undefined;
+const title = isSet(hero.title) ? hero.title : church.fullName;
+// 사진이 있으면 어두운 덮개 위 흰 글자, 없으면 밝은 크림 배경 위 남색 글자
+const tone = hasImage
+  ? { title: "text-white", label: "text-gold-light", sub: "text-white/75", ghost: "border-white/40 text-white hover:bg-white/10" }
+  : { title: "text-navy", label: "text-gold", sub: "text-navy/70", ghost: "border-navy/25 text-navy hover:bg-white" };
 ---
 
 <section id="about" aria-labelledby="hero-title">
-  <div class="relative isolate overflow-hidden bg-navy">
+  <div class:list={["relative isolate overflow-hidden", hasImage ? "bg-navy" : "border-b-[3px] border-gold-light bg-sand"]}>
     {hasImage ? (
-      <img src={hero.image} alt={hero.imageAlt} class="absolute inset-0 -z-10 size-full object-cover" fetchpriority="high" />
+      <>
+        <img src={hero.image} alt={hero.imageAlt} class="absolute inset-0 -z-10 size-full object-cover" fetchpriority="high" />
+        <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/70 to-navy/30" aria-hidden="true" />
+      </>
     ) : (
-      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_20%,rgba(138,100,36,0.35),transparent_55%),radial-gradient(ellipse_at_10%_90%,rgba(255,255,255,0.06),transparent_50%)]" aria-hidden="true" />
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_15%,rgba(184,144,74,0.16),transparent_55%)]" aria-hidden="true" />
     )}
-    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy via-navy/70 to-navy/30" aria-hidden="true" />
 
-    <div class="container-page flex min-h-[min(68svh,560px)] flex-col justify-center pt-16 pb-24 sm:min-h-[min(72svh,680px)] lg:pb-40">
-      <p class="text-sm font-medium tracking-[0.25em] text-gold-light">{church.fullName.toUpperCase()}</p>
-      <h1 id="hero-title" class="mt-4 max-w-2xl text-[2rem] leading-tight font-bold text-white sm:text-5xl sm:leading-tight">
-        {hero.tagline}
+    <div class="container-page flex min-h-[min(60svh,520px)] flex-col justify-center pt-14 pb-24 sm:min-h-[min(64svh,600px)] lg:pb-40">
+      <h1 id="hero-title" class:list={["font-serif text-[2.5rem] leading-tight font-bold tracking-tight sm:text-5xl lg:text-[4rem]", tone.title]}>
+        {title}
       </h1>
 
       {(hasMotto || hasVerse) && (
-        <figure class="mt-8 max-w-xl border-l-2 border-gold pl-5">
-          {hasMotto && <blockquote class="font-serif text-lg text-white/90 sm:text-xl">“{hero.motto}”</blockquote>}
-          {hasVerse && <figcaption class:list={["text-sm text-white/60", hasMotto && "mt-2"]}>{hero.mottoVerse}</figcaption>}
+        <figure class="mt-8 max-w-xl border-l-2 border-gold pl-5 lg:mt-10">
+          {isSet(hero.mottoLabel) && <p class:list={["text-xs font-semibold tracking-[0.2em]", tone.label]}>{hero.mottoLabel}</p>}
+          {hasMotto && <blockquote class:list={["mt-2 font-serif text-xl font-bold sm:text-2xl", tone.title]}>“{hero.motto}”</blockquote>}
+          {hasVerse && <figcaption class:list={["mt-2 text-sm", tone.sub]}>{hero.mottoVerse}</figcaption>}
         </figure>
       )}
 
       <div class="mt-10 flex flex-wrap gap-3">
-        <a href="#worship" class="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-gold-light">
+        <a href="#worship" class="inline-flex items-center gap-2 rounded-full bg-navy px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-gold">
           예배 안내 <Icon name="arrowRight" class="size-4" />
         </a>
-        <a href="#location" class="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10">
+        <a href="#location" class:list={["inline-flex items-center gap-2 rounded-full border px-6 py-3 text-sm font-medium transition-colors", tone.ghost]}>
           오시는 길
         </a>
       </div>
