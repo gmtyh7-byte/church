@@ -2,7 +2,7 @@
 import { render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Icon from "../../components/Icon.astro";
-import { formatDate } from "../../data/church";
+import { formatDate, isSet } from "../../data/church";
 import { getPublishedNews, isoDate, type NewsEntry } from "../../lib/news";
 
 export async function getStaticPaths() {
@@ -22,7 +22,8 @@ interface Props {
 
 const { entry, newer, older } = Astro.props;
 const { Content } = await render(entry);
-const { title, date, category, summary } = entry.data;
+const { title, date, category } = entry.data;
+const summary = isSet(entry.data.summary) ? entry.data.summary : undefined;
 ---
 
 <BaseLayout title={title} description={summary ?? `${formatDate(date)} ${category} 소식`} type="article">

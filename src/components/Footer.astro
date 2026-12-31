@@ -32,9 +32,9 @@ const year = new Date().getFullYear();
         <div>
           <dt class="text-xs font-medium tracking-wider text-gold-light">연락처</dt>
           <dd class="mt-1">
-            전화 {tel ? <a href={tel} class="hover:text-white">{contact.phone}</a> : contact.phone}
-            {isSet(contact.fax) && <> · 팩스 {contact.fax}</>}
-            <br />{contact.email}
+            {isSet(contact.phone) && <span class="block">전화 {tel ? <a href={tel} class="hover:text-white">{contact.phone}</a> : contact.phone}</span>}
+            {isSet(contact.fax) && <span class="block">팩스 {contact.fax}</span>}
+            {isSet(contact.email) && <a href={`mailto:${contact.email}`} class="block hover:text-white">{contact.email}</a>}
           </dd>
         </div>
         <div>
@@ -43,13 +43,13 @@ const year = new Date().getFullYear();
         </div>
       </dl>
 
-      <div class="text-sm">
-        <p class="text-xs font-medium tracking-wider text-gold-light">헌금 계좌</p>
-        <div class="mt-2 rounded-xl border border-white/10 bg-white/5 p-4">
-          <p class="text-white/60">{offering.bank}</p>
-          <p class="mt-0.5 font-medium tracking-wide text-white">{offering.account}</p>
-          <p class="mt-0.5 text-white/60">예금주 {offering.holder}</p>
-          {isSet(offering.account) && (
+      {isSet(offering.account) && (
+        <div class="text-sm">
+          <p class="text-xs font-medium tracking-wider text-gold-light">헌금 계좌</p>
+          <div class="mt-2 rounded-xl border border-white/10 bg-white/5 p-4">
+            {isSet(offering.bank) && <p class="text-white/60">{offering.bank}</p>}
+            <p class="mt-0.5 font-medium tracking-wide text-white">{offering.account}</p>
+            {isSet(offering.holder) && <p class="mt-0.5 text-white/60">예금주 {offering.holder}</p>}
             <button
               type="button"
               data-copy={offering.account.replace(/[^0-9]/g, "")}
@@ -57,9 +57,9 @@ const year = new Date().getFullYear();
             >
               <Icon name="copy" class="size-3.5" /> <span>계좌번호 복사</span>
             </button>
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
 
     <div class="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">

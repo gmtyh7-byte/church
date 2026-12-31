@@ -1,11 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
-import { church } from "../data/church";
+import { church, isSet } from "../data/church";
 
-// 시행일·보호책임자는 실제 정보로 바꿔 주세요.
-const effectiveDate = "[2027년 1월 1일]";
-const officer = { name: "[개인정보 보호책임자]", role: "[직분]", phone: church.contact.phone, email: church.contact.email };
+// 보호책임자·시행일은 church.ts 의 privacy 에서 바꿉니다.
+const { privacy, pastor, contact } = church;
+const officerSet = isSet(privacy.officerName);
+const officer = {
+  name: officerSet ? privacy.officerName : isSet(pastor.name) ? pastor.name : undefined,
+  role: officerSet ? (isSet(privacy.officerTitle) ? privacy.officerTitle : undefined) : pastor.title,
+};
 ---
 
 <BaseLayout title="개인정보 처리방침">
@@ -42,12 +46,16 @@ const officer = { name: "[개인정보 보호책임자]", role: "[직분]", phon
 
     <h2>6. 개인정보 보호책임자</h2>
     <ul>
-      <li>성명: {officer.name} ({officer.role})</li>
-      <li>연락처: {officer.phone}</li>
-      <li>이메일: {officer.email}</li>
+      {officer.name && <li>성명: {officer.name}{officer.role && ` (${officer.role})`}</li>}
+      {isSet(contact.phone) && <li>연락처: {contact.phone}</li>}
+      {isSet(contact.email) && <li>이메일: {contact.email}</li>}
     </ul>
 
-    <h2>7. 시행일</h2>
-    <p>이 개인정보 처리방침은 {effectiveDate}부터 적용됩니다.</p>
+    {isSet(privacy.effectiveDate) && (
+      <>
+        <h2>7. 시행일</h2>
+        <p>이 개인정보 처리방침은 {privacy.effectiveDate}부터 적용됩니다.</p>
+      </>
+    )}
   </article>
 </BaseLayout>
