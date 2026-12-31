@@ -1,0 +1,99 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import Icon from "../components/Icon.astro";
+import { church, isSet } from "../data/church";
+
+const { greeting, staff, missions, pastor } = church;
+const signature = isSet(pastor.name) ? `${pastor.title} ${pastor.name}` : pastor.title;
+---
+
+<BaseLayout
+  title="교회소개"
+  description={`${church.fullName} 담임목사 인사말과 섬기는 분들, 우리가 돕는 곳을 소개합니다.`}
+>
+  <PageHeader eyebrow="About" title="교회소개" description={church.hero.tagline} />
+
+  <!-- 인사말 -->
+  <section id="greeting" class="py-14 lg:py-20" aria-labelledby="greeting-title">
+    <div class="container-page">
+      <div class="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <div>
+          <SectionHeading id="greeting-title" eyebrow="Welcome" title="인사말" />
+          <figure class="rounded-2xl bg-navy p-6 text-white">
+            <p class="text-xs font-semibold tracking-[0.2em] text-gold-light uppercase">Vision</p>
+            <blockquote class="mt-3 font-serif text-xl leading-snug font-bold">“{greeting.vision}”</blockquote>
+          </figure>
+        </div>
+        <div>
+          <h3 class="font-serif text-2xl leading-snug font-bold text-navy sm:text-[1.75rem]">{greeting.title}</h3>
+          <div class="mt-6 space-y-4 text-[16px] leading-[1.9] text-navy/80">
+            {greeting.paragraphs.map((p) => <p>{p}</p>)}
+          </div>
+          <p class="mt-8 text-right font-serif text-lg font-bold text-navy">
+            <span class="mr-2 text-sm font-medium text-navy/55">{church.name}</span>{signature}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 섬기는 분들 -->
+  <section id="staff" class="bg-white py-14 lg:py-20" aria-labelledby="staff-title">
+    <div class="container-page">
+      <SectionHeading id="staff-title" eyebrow="Ministers" title="섬기는 분들" />
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {staff.map((group) => (
+          <li class="rounded-2xl border border-line bg-cream p-6">
+            <p class="text-sm font-medium text-gold">{group.role}</p>
+            <ul class="mt-3 space-y-1.5">
+              {group.names.map((n) => (
+                <li class="flex items-center gap-2 text-lg font-bold text-navy">
+                  <Icon name="user" class="size-4 shrink-0 text-navy/35" />
+                  {n}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 우리가 돕는 곳 -->
+  <section id="missions" class="py-14 lg:py-20" aria-labelledby="missions-title">
+    <div class="container-page">
+      <SectionHeading
+        id="missions-title"
+        eyebrow="Mission"
+        title="우리가 돕는 곳"
+        description="어려움 속에 있는 이웃과 복음을 전하는 곳에 그리스도의 사랑을 함께 나눕니다."
+      />
+      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {missions.map((m) => (
+          <li class="flex min-h-20 items-center justify-center rounded-2xl border border-line bg-white px-4 py-5 text-center font-medium text-navy">
+            {m}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 바로가기 -->
+  <section class="pb-16 lg:pb-24">
+    <div class="container-page">
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <a href="/#worship" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-navy px-6 py-4 font-medium text-white hover:bg-gold">
+          <Icon name="clock" class="size-5" /> 예배 시간 안내
+        </a>
+        <a href="/#location" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-navy/15 bg-white px-6 py-4 font-medium hover:border-gold hover:text-gold">
+          <Icon name="mapPin" class="size-5" /> 오시는 길
+        </a>
+        <a href="/newcomer" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-navy/15 bg-white px-6 py-4 font-medium hover:border-gold hover:text-gold">
+          <Icon name="userPlus" class="size-5" /> 새가족 등록
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
