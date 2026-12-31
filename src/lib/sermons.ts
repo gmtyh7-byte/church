@@ -130,9 +130,13 @@ function kstDay(date: Date): Date {
 }
 
 /**
- * 예배 날짜 추정.
- * 유튜브 '게시 시각'은 예배가 끝난 뒤(대개 자정 넘어)라서, 예배 이름의 요일로
- * 게시일 이전의 가장 가까운 그 요일을 예배 날짜로 봅니다. (주일 예배가 월요일로 찍히는 문제 방지)
+ * 예배 날짜 추정 (한국 시간 기준, 예배 이름의 요일 사용).
+ * 유튜브 게시 시각은 예배 날짜와 다릅니다. 주일 오전 영상은 주일 전에 미리 올리기도 하고
+ * 예배 뒤 자정을 넘겨 올리기도 하며, 수요예배는 수요일 저녁이나 목요일 아침에 올라옵니다.
+ *  - 주일: 월·화 게시 → 직전 주일 / 수~일 게시 → 다가오는 주일(당일 포함)
+ *  - 수요·금요·토요: 게시일 이전(당일 포함)의 가장 가까운 그 요일
+ *  - 그 밖(성탄축하예배 등): 게시일
+ * 틀리면 md의 date로 고칠 수 있습니다.
  */
 export function serviceDate(published: Date, label?: string): Date {
   const day = kstDay(published);
@@ -143,7 +147,15 @@ export function serviceDate(published: Date, label?: string): Date {
     : label?.includes("토요") ? 6
     : undefined;
   if (weekday === undefined) return day;
-  const back = (day.getUTCDay() - weekday + 7) % 7;
+  const dow = day.getUTCDay();
+  if (weekday === 0) {
+    // 주일 예배: 교회가 주일 전에 미리 올리는 경우가 있어서
+    // 월·화요일 게시 → 직전 주일, 수~토요일 게시 → 다가오는 주일, 주일 게시 → 그날
+    const shift = dow === 1 || dow === 2 ? -dow : (7 - dow) % 7;
+    return new Date(day.getTime() + shift * 86_400_000);
+  }
+  // 수요·금요·토요: 게시일 이전(당일 포함)의 가장 가까운 그 요일
+  const back = (dow - weekday + 7) % 7;
   return new Date(day.getTime() - back * 86_400_000);
 }
 
