@@ -1,6 +1,10 @@
 ---
 import { church, isSet } from "../../data/church";
 import SectionHeading from "../SectionHeading.astro";
+
+// 부서 수에 맞춰 넓은 화면의 칸 수를 정합니다 (3개면 3칸, 4개 이상이면 4칸)
+const count = church.nextGen.length;
+const cols = count >= 4 ? "lg:grid-cols-4" : count === 3 ? "md:grid-cols-3" : "";
 ---
 
 <section id="next-gen" class="bg-navy py-16 text-white lg:py-24" aria-labelledby="next-gen-title">
@@ -13,7 +17,7 @@ import SectionHeading from "../SectionHeading.astro";
       tone="light"
     />
 
-    <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <ul class:list={["grid gap-4 sm:grid-cols-2", cols]}>
       {church.nextGen.map((dept, i) => (
         <li class="flex flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-6 transition-colors hover:border-gold/50">
           <span class="font-serif text-sm text-gold-light">{String(i + 1).padStart(2, "0")}</span>

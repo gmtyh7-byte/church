@@ -5,6 +5,9 @@ import Icon from "./Icon.astro";
 
 const { address, contact, pastor, offering, links } = church;
 const tel = telHref(contact.phone);
+// 팩스가 전화와 같은 번호면 "전화·팩스" 한 줄로 합칩니다
+const digits = (v: string) => v.replace(/[^0-9]/g, "");
+const sameFax = isSet(contact.phone) && isSet(contact.fax) && digits(contact.phone) === digits(contact.fax);
 const year = new Date().getFullYear();
 ---
 
@@ -32,8 +35,8 @@ const year = new Date().getFullYear();
         <div>
           <dt class="text-xs font-medium tracking-wider text-gold-light">연락처</dt>
           <dd class="mt-1">
-            {isSet(contact.phone) && <span class="block">전화 {tel ? <a href={tel} class="hover:text-white">{contact.phone}</a> : contact.phone}</span>}
-            {isSet(contact.fax) && <span class="block">팩스 {contact.fax}</span>}
+            {isSet(contact.phone) && <span class="block">{sameFax ? "전화·팩스" : "전화"} {tel ? <a href={tel} class="hover:text-white">{contact.phone}</a> : contact.phone}</span>}
+            {isSet(contact.fax) && !sameFax && <span class="block">팩스 {contact.fax}</span>}
             {isSet(contact.email) && <a href={`mailto:${contact.email}`} class="block hover:text-white">{contact.email}</a>}
           </dd>
         </div>

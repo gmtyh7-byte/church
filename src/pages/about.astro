@@ -24,6 +24,7 @@ const signature = isSet(pastor.name) ? `${pastor.title} ${pastor.name}` : pastor
           <figure class="rounded-2xl bg-navy p-6 text-white">
             <p class="text-xs font-semibold tracking-[0.2em] text-gold-light uppercase">Vision</p>
             <blockquote class="mt-3 font-serif text-xl leading-snug font-bold">“{greeting.vision}”</blockquote>
+            {isSet(greeting.visionVerse) && <figcaption class="mt-3 text-sm text-gold-light">{greeting.visionVerse}</figcaption>}
           </figure>
         </div>
         <div>
@@ -43,7 +44,7 @@ const signature = isSet(pastor.name) ? `${pastor.title} ${pastor.name}` : pastor
   <section id="staff" class="bg-white py-14 lg:py-20" aria-labelledby="staff-title">
     <div class="container-page">
       <SectionHeading id="staff-title" eyebrow="Ministers" title="섬기는 분들" />
-      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class:list={["grid gap-4 sm:grid-cols-2", staff.length % 3 === 1 ? "lg:grid-cols-4" : "lg:grid-cols-3"]}>
         {staff.map((group) => (
           <li class="rounded-2xl border border-line bg-cream p-6">
             <p class="text-sm font-medium text-gold">{group.role}</p>
